@@ -63,4 +63,12 @@ Copy this block for each entry:
 
 ## Lab 3
 
+### 2026-12-09 – ChatGPT – ADR Critique & Mermaid Class Diagram Transcription
+**Goal:** Critique our finished Architecture Decision Records for potential weaknesses and transcribe the updated pattern roles into Mermaid syntax for the class diagram.
+
+**Prompt:**
+> Here is my finished Architecture Decision Record (`ADR-001`) where we chose to apply the Observer pattern to our booking notification classes in the hotel booking system to solve tight coupling between booking state changes and notification logic. What are the specific weaknesses, trade-offs, and potential maintenance pitfalls of applying this pattern here? Additionally, transcribe the updated relationships for these classes into valid Mermaid class diagram syntax with stereotypes marking each pattern role.
+
+**Kept / changed / rejected, and why:**
+> Kept the critique points regarding notification ordering and memory leak risks from unregistered observers to strengthen the "Consequences" section of `ADR-001`. Used the Mermaid syntax with stereotypes (`«Subject»`, `«ConcreteObserver»`) to update `docs/design/class-diagram.png`, while manually verifying that all class names and associations matched our own Lab 2 model.
 ## Lab 4
