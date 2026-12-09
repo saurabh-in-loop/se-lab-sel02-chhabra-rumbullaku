@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-09
-**Implemented by:** Not yet implemented
+**Implemented by:** Luka Rumbullaku
 
 ## Context
 
