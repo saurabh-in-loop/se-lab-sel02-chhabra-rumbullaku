@@ -1,35 +1,24 @@
-# ADR-003 — Singleton Pattern
+# ADR-003 — Reject a Singleton for room availability
 
-**Status:** Rejected
-**Date:** 2026-12-09
-**Implemented by:** Not applicable
+**Status** — Rejected  
+**Implemented by** — No implementation planned
 
 ## Context
 
-Multiple customers may attempt to book the same available travel option at the same time.
-
-A possible solution would be to use a Singleton booking manager to ensure that only one instance of the booking manager exists.
+In UC-01 two guests may press Pay for the same room and overlapping dates. FR-08 requires a temporary hold, FR-25 releases an unpaid hold after 30 minutes and FR-26 forbids overlapping confirmed bookings. A single shared availability manager looks attractive because every request could ask it for permission to reserve the room.
 
 ## Decision
 
-We decided not to use the Singleton pattern to solve concurrent booking problems.
-
-Having only one instance of a booking manager does not guarantee that availability checks and booking operations are performed atomically.
-
-Instead, concurrency should be handled using appropriate synchronization or database transactions.
+Reject a process-global `AvailabilityManager.getInstance()`. A single instance still permits two callers to check the room before either creates a hold. Two running copies of the application would each have their own instance.
 
 ## Alternatives considered
 
-- Using a Singleton booking manager.
-- Synchronizing the availability check and booking operation.
-- Using database transactions to prevent conflicting bookings.
-
-Synchronization or database transactions address the actual concurrency problem more directly.
+Keep the availability rule on `Room`, as in Lab 2. At the point where `Room.createHold()` makes its decision, the overlap check and recording the hold must succeed together. In an in-memory demo both steps can use the same per-room lock. With shared storage, coordinate conflicting writes there. `RoomHold` owns expiry. Booking confirmation must recheck and consume the active hold as part of committing the reservation.
 
 ## Consequences
 
-- Unnecessary global state is avoided.
-- Booking components remain easier to test.
-- The system is not restricted to a single booking manager instance.
-- Concurrency control must be implemented separately.
-- Additional care is required to prevent double bookings.
+Independent tests can build separate rooms, holds and bookings. The implementation must still coordinate genuinely competing writes. To test it, try two overlapping requests on one room and verify that at most one active hold is granted.
+
+## When we would reconsider
+
+A Singleton would fit a different constraint: one process is the sole authority for the inventory, a provider permits exactly one open inventory session in that process, and every booking path must share its lifetime. We could then consider a Singleton for that session. The overlap check and reservation would still need to be atomic.
