@@ -1,33 +1,24 @@
-# ADR-001 — Observer Pattern
+# ADR-001 — Send guest booking notices with Observer
 
-**Status:** Accepted
-**Date:** 2026-12-09
-**Implemented by:** Luka Rumbullaku
+**Status** — Accepted  
+**Implemented by** — Luka Rumbullaku
 
 ## Context
 
-When a booking is confirmed or cancelled, the system needs to notify the customer. In the future, other components might also need to react to changes in the booking status.
-
-Directly connecting the booking logic with every notification component would increase coupling between the classes.
+In UC-01 (Book a Room), the guest receives confirmation after payment succeeds during an active room hold (FR-08, FR-09). In UC-03 (Cancel a Booking), guests receive a cancellation notice. An eligible owner cancellation must notify the guest automatically (FR-21, FR-28). In Lab 2, both transitions pass through `Booking`. Putting email calls inside `confirm()` and `cancel()` would make that class responsible for both the reservation and message delivery.
 
 ## Decision
 
-We decided to use the Observer pattern for booking status changes.
+`Booking` is the **Subject**. It keeps a set of subscribers and exposes `subscribe()` and `unsubscribe()`. The **Observer** interface is `BookingObserver`, with one callback, `onBookingChanged(bookingId, status)`.
 
-The booking acts as the subject and the notification components act as observers. When the booking status changes, the registered observers are notified.
+The two **ConcreteObservers** are `ConfirmationEmail` and `CancellationEmail`. The workflow registers both for the booking's guest before the first notification and restores the subscriptions when loading a booking for cancellation. A confirmed booking is saved only after payment succeeds and the hold passes its final check. Each sends only on its matching status. After a successful transition, `Booking.notifyObservers()` passes the booking ID and the new status to each subscriber. A declined payment, expired hold, rejected cancellation or repeated request with no state change produces no success notice.
 
-This separates the booking logic from the notification logic.
+Eligibility, refund calculation and requesting the refund stay with the booking, cancellation and refund workflow. A cancellation notice may confirm that the stay was cancelled even while a refund is pending.
 
 ## Alternatives considered
 
-- Sending notifications directly from the booking class.
-- Using a separate notification service that is called manually whenever a booking changes.
-
-These alternatives would require additional changes to the booking logic whenever new notification components are introduced.
+Direct calls from `Booking` to an email sender are shorter for a single message type. They would put delivery choices inside both state-changing methods. Polling bookings for status changes would also work, but would add delay and require tracking which changes had already been seen.
 
 ## Consequences
 
-- Reduced coupling between booking and notification components.
-- New observers can be added without modifying the booking logic.
-- Notification logic can be maintained separately.
-- Additional interfaces and observer registration are required.
+Adding an in-app cancellation notice takes one new `BookingObserver` and one registration at checkout. Neither `Booking` nor the existing email observers needs an edit. Registration and delivery failures now need attention. Record a failed delivery for retry using the booking, status and recipient so that retrying an email does not repeat the cancellation or the refund. The small lab demo can demonstrate the callback with an in-memory recorder.
