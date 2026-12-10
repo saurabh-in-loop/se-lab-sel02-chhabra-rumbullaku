@@ -1,8 +1,7 @@
 package de.haw.hamburg.sel.ex_ecommerce;
 
-/**
- * Dummy credit card class.
- */
+
+/** Dummy credit card from the original exercise. */
 public class CreditCard {
     private int amount;
     private String number;
@@ -16,11 +15,6 @@ public class CreditCard {
         this.cvv = cvv;
     }
 
-    public void setAmount(int amount) {
-        this.amount = amount;
-    }
-
-    public int getAmount() {
-        return amount;
-    }
+    public void setAmount(int amount) { this.amount = amount; }
+    public int getAmount() { return amount; }
 }
