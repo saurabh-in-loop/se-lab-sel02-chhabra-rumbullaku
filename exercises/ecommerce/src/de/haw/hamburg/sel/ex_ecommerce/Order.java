@@ -1,23 +1,26 @@
 package de.haw.hamburg.sel.ex_ecommerce;
 
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.Objects;
 
-// Context: delegates payment to the selected PaymentStrategy.
+/**
+ * Strategy context. Order owns the total in cents and delegates the algorithm
+ * to PaymentStrategy. PayPalPayment and CreditCardPayment are concrete strategies.
+ */
 public class Order {
     private int totalCost;
     private boolean closed;
     private PaymentStrategy paymentStrategy;
 
-    public void setTotalCost(int cost) {
-        if (closed || cost < 0) throw new IllegalArgumentException("Invalid order cost");
-        totalCost = Math.addExact(totalCost, cost);
+    public void add(ProductData product, int quantity) {
+        if (closed) throw new IllegalStateException("Order is closed");
+        if (quantity <= 0) throw new IllegalArgumentException("Invalid quantity");
+        int lineCost = Math.multiplyExact(product.cents(), quantity);
+        totalCost = Math.addExact(totalCost, lineCost);
     }
     public int getTotalCost() { return totalCost; }
     public boolean isClosed() { return closed; }
-    public void setClosed() { closed = true; }
 
     public void setPaymentStrategy(PaymentStrategy strategy) {
         paymentStrategy = Objects.requireNonNull(strategy);
@@ -25,6 +28,7 @@ public class Order {
 
     public boolean pay(BufferedReader reader) throws IOException {
         if (closed || totalCost <= 0 || paymentStrategy == null) return false;
-        return paymentStrategy.pay(totalCost, reader);
+        closed = paymentStrategy.pay(totalCost, reader);
+        return closed;
     }
 }
