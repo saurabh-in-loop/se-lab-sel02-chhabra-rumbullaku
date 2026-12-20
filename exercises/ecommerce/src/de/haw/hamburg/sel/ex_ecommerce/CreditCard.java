@@ -1,20 +1,12 @@
 package de.haw.hamburg.sel.ex_ecommerce;
 
-
-/** Dummy credit card from the original exercise. */
+/** Exercise-only card with a simulated EUR 1,000 limit. No card details are kept. */
 public class CreditCard {
-    private int amount;
-    private String number;
-    private String date;
-    private String cvv;
-
-    CreditCard(String number, String date, String cvv) {
-        this.amount = 100_000;
-        this.number = number;
-        this.date = date;
-        this.cvv = cvv;
+    private int amount = 100_000;
+    CreditCard(String number, String date, String cvv) { }
+    public void setAmount(int amount) {
+        if (amount < 0) throw new IllegalArgumentException("Insufficient funds");
+        this.amount = amount;
     }
-
-    public void setAmount(int amount) { this.amount = amount; }
     public int getAmount() { return amount; }
 }
