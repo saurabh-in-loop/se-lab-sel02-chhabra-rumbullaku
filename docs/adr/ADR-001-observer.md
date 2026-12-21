@@ -21,4 +21,8 @@ Direct calls from `Booking` to an email sender are shorter for a single message 
 
 ## Consequences
 
-Adding an in-app cancellation notice takes one new `BookingObserver` and one registration at checkout. Neither `Booking` nor the existing email observers needs an edit. Registration and delivery failures now need attention. Record a failed delivery for retry using the booking, status and recipient so that retrying an email does not repeat the cancellation or the refund. The small lab demo can demonstrate the callback with an in-memory recorder.
+Adding an in-app cancellation notice takes one new `BookingObserver` and one registration at checkout. Neither `Booking` nor the existing email observers needs an edit. Registration and delivery failures now need attention. Record a failed delivery for retry using the booking, status and recipient so that retrying an email does not repeat the cancellation or the refund. The demo checks callbacks with an in-memory recorder.
+
+## Demo scope
+
+In `exercises/observer/ObserverDemo.java`, `Booking.confirm(payment, hold, now)` accepts a successful payment for exactly the agreed total before the hold expires. `Booking.cancel(reason, now, who)` returns a cancellation only for an eligible request. The cancellation keeps the initiator, reason, time, first-night price and paid amount. The demo uses integer cents and fixed instants. It checks duplicate subscriptions and transitions, unsubscription, the 14-day owner threshold and the 48-hour guest threshold. Persistence, delivery retries and external refunds are outside this demo.
